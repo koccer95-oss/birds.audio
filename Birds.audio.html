@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Birds audio — Official Sound Player</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='%23fffdf5' stroke='%23d4af37' stroke-width='4'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23b58214' stroke-width='1.5' stroke-dasharray='3 3'/><polygon points='32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27' fill='%23e2b33b' stroke='%238c5e08' stroke-width='1.5'/><polygon points='32,12 36,32 32,29 28,32' fill='%23c62828'/><circle cx='32' cy='32' r='4.2' fill='%23fff6c4' stroke='%238c5e08' stroke-width='1.5'/></svg>">
+<style>
+:root{
+  --gold-light:#fff5bd;
+  --gold-mid:#e2b33b;
+  --gold-deep:#9e7114;
+  --crimson:#c62828;
+  --pine:#1f6f43;
+  --pine-dark:#144d2e;
+  --ink:#2c251c;
+  --sub:#6c655c;
+  --card-bg:rgba(255,255,255,.88);
+  --card-border:rgba(212,175,55,.65);
+  --track-bg:rgba(255,252,244,.86);
+  --btn-bg:linear-gradient(180deg,#ffffff,#faf3e0);
+  --btn-ink:#4a3714;
+  --hint-ink:#7a7060;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{
+  width:100%;min-height:100%;
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+  color:var(--ink);
+  overflow-x:hidden;
+  transition:background .55s ease,color .35s ease;
+}
+
+/* ============================================================================
+   🎨 4가지 테마 스타일
+============================================================================ */
+/* 1. 화이트 크리스마스 테마 */
+body[data-theme="white-xmas"]{
+  background:
+    radial-gradient(circle at 18% 22%,rgba(255,228,150,.36),transparent 36%),
+    radial-gradient(circle at 82% 20%,rgba(255,190,190,.24),transparent 34%),
+    linear-gradient(180deg,#d8ecfc 0%,#eef6fe 32%,#ffffff 66%,#fffaf0 100%);
+}
+
+/* 2. 크리스마스 오두막 테마 */
+body[data-theme="cabin-xmas"]{
+  --ink:#362210;
+  --sub:#7d5a3b;
+  --card-bg:rgba(255,247,232,.91);
+  --card-border:rgba(218,165,52,.78);
+  --track-bg:rgba(255,242,218,.88);
+  --btn-bg:linear-gradient(180deg,#fff9ed,#f6e3bf);
+  --btn-ink:#4a2b0d;
+  --hint-ink:#f5deb3;
+  background:
+    radial-gradient(ellipse at 50% 96%,rgba(255,148,46,.52),rgba(255,102,0,.18) 38%,transparent 68%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(56,28,10,.34) 0px,
+      rgba(56,28,10,.34) 44px,
+      rgba(26,12,4,.62) 44px,
+      rgba(26,12,4,.62) 49px
+    ),
+    linear-gradient(180deg,#4c2912 0%,#68391a 52%,#3c1f0c 100%);
+}
+
+/* 3. 크리스마스 밤 테마 */
+body[data-theme="night-xmas"]{
+  --ink:#f1f5ff;
+  --sub:#b4c6e7;
+  --card-bg:rgba(13,22,46,.82);
+  --card-border:rgba(240,200,88,.68);
+  --track-bg:rgba(22,36,70,.82);
+  --btn-bg:linear-gradient(180deg,#20325d,#152345);
+  --btn-ink:#fff3c4;
+  --hint-ink:#b8cbe8;
+  background:
+    radial-gradient(circle at 22% 18%,rgba(120,180,255,.16),transparent 36%),
+    radial-gradient(circle at 78% 24%,rgba(80,220,175,.12),transparent 34%),
+    linear-gradient(180deg,#050b1d 0%,#0c1a3a 48%,#142852 100%);
+}
+
+/* 4. 기본 테마 (크리스마스 장식 OFF · 깔끔한 화이트 골드) */
+body[data-theme="default"]{
+  --ink:#262018;
+  --sub:#746c60;
+  --card-bg:rgba(255,255,255,.94);
+  --card-border:rgba(212,175,55,.58);
+  --track-bg:#faf7ef;
+  --btn-bg:linear-gradient(180deg,#ffffff,#f7f1e1);
+  --btn-ink:#4a3714;
+  --hint-ink:#857b6c;
+  background:
+    radial-gradient(circle at 15% 15%,rgba(242,213,124,.22),transparent 42%),
+    radial-gradient(circle at 85% 85%,rgba(230,200,115,.18),transparent 42%),
+    linear-gradient(180deg,#faf7f0 0%,#ffffff 55%,#f6f1e4 100%);
+}
+
+/* 테마별 배경 요소 표시 제어 */
+.garland-top,.hanging-orn,.xmas-scene{transition:opacity .45s ease}
+.night-sky,.cabin-hearth{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .45s ease}
+body[data-theme="default"] .garland-top,
+body[data-theme="default"] .hanging-orn,
+body[data-theme="default"] .xmas-scene{opacity:0;pointer-events:none}
+body[data-theme="night-xmas"] .night-sky{opacity:1}
+body[data-theme="cabin-xmas"] .cabin-hearth{opacity:1}
+body[data-theme="night-xmas"] .xmas-scene{filter:brightness(.72) saturate(1.1)}
+body[data-theme="cabin-xmas"] .xmas-scene{filter:sepia(.16) brightness(.95)}
+
+/* 밤 테마 카드 내부 가독성 보정 */
+body[data-theme="night-xmas"] .track-title,
+body[data-theme="night-xmas"] .ti-name{color:#ffffff}
+body[data-theme="night-xmas"] .track-artist,
+body[data-theme="night-xmas"] .ti-sub,
+body[data-theme="night-xmas"] .playlist-head{color:#f5d57a}
+body[data-theme="night-xmas"] .track-item.active{
+  background:linear-gradient(135deg,rgba(212,175,55,.26),rgba(198,40,40,.28));
+}
+body[data-theme="night-xmas"] .mini-btn:not(.dl):not(.on){
+  background:#1b2a4e;color:#f5e6ba;border-color:rgba(240,200,88,.45);
+}
+body[data-theme="night-xmas"] .ti-dl{
+  background:#1e305a;color:#ffe699;border-color:rgba(240,200,88,.5);
+}
+body[data-theme="night-xmas"] .status-pill{
+  background:rgba(12,22,46,.88);color:#ffe28a;
+}
+body[data-theme="night-xmas"] .top-btn,
+body[data-theme="cabin-xmas"] .top-btn{
+  background:rgba(20,16,12,.72);color:#ffea9e;border-color:rgba(242,203,92,.65);
+}
+body[data-theme="night-xmas"] .top-btn{background:rgba(12,24,52,.82)}
+
+/* ============================================================================
+   ✨ 화려한 Birds audio 시작 인트로 오버레이 (자동 입장)
+============================================================================ */
+#introOverlay{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 50% 48%,rgba(255,224,130,.24),transparent 52%),
+    radial-gradient(circle at 50% 50%,#1b150c 0%,#080705 100%);
+  cursor:pointer;overflow:hidden;
+  transition:opacity .75s ease,transform .75s ease;
+}
+#introOverlay.hide{
+  opacity:0;transform:scale(1.06);pointer-events:none;
+}
+.intro-rays{
+  position:absolute;width:620px;height:620px;border-radius:50%;
+  background:repeating-conic-gradient(
+    from 0deg,
+    rgba(255,223,115,.15) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+  animation:introSpin 14s linear infinite;
+  mask-image:radial-gradient(circle,rgba(0,0,0,.95) 0%,transparent 68%);
+  -webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.95) 0%,transparent 68%);
+}
+.intro-ring{
+  position:absolute;width:240px;height:240px;border-radius:50%;
+  border:2px solid rgba(255,224,120,.75);
+  box-shadow:0 0 36px rgba(255,210,75,.55);
+  animation:introRingPulse 1.6s ease-out forwards;
+}
+@keyframes introSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes introRingPulse{
+  0%{transform:scale(.25);opacity:0}
+  45%{opacity:.95}
+  100%{transform:scale(2.35);opacity:0}
+}
+.intro-core{
+  position:relative;z-index:2;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:introPop .95s cubic-bezier(.2,.85,.25,1) forwards;
+}
+@keyframes introPop{
+  0%{opacity:0;transform:translateY(24px) scale(.75)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.intro-compass{
+  width:118px;height:118px;
+  filter:drop-shadow(0 0 26px rgba(255,212,75,.75));
+}
+.intro-title{
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;font-weight:900;
+  font-size:clamp(2.8rem,9vw,4.9rem);
+  letter-spacing:.05em;line-height:1.06;
+  background:linear-gradient(100deg,#8c5e08 0%,#e5b83b 25%,#fff9cc 48%,#e2b33b 70%,#8c5e08 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 24px rgba(255,210,75,.55));
+  animation:goldSheen 2.4s linear infinite;
+}
+.intro-sub{
+  font-size:.86rem;font-weight:900;letter-spacing:.42em;
+  color:#f5d57a;opacity:0;
+  animation:introFadeSub .7s ease .45s forwards;
+}
+@keyframes introFadeSub{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:.95;transform:translateY(0)}
+}
+.intro-bar{
+  width:190px;height:3px;border-radius:99px;margin-top:10px;
+  background:rgba(255,255,255,.15);overflow:hidden;
+}
+.intro-bar span{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#d4af37,#fff5bd,#e53935);
+  animation:introLoad 2.35s linear forwards;
+}
+@keyframes introLoad{from{width:0}to{width:100%}}
+
+/* ============================================================================
+   🧭 상단 고정 네비게이션 (좌측 상단: Birds audio 마크 / 우측 상단: 테마 · 이용)
+============================================================================ */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:25;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 20px;
+  pointer-events:none;
+}
+.brand-corner{
+  pointer-events:auto;
+  display:inline-flex;align-items:center;gap:10px;
+  padding:6px 14px 6px 8px;border-radius:999px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);
+  border:1.5px solid rgba(212,175,55,.65);
+  box-shadow:0 6px 18px rgba(80,60,15,.16);
+}
+body[data-theme="night-xmas"] .brand-corner{background:rgba(12,24,52,.82)}
+body[data-theme="cabin-xmas"] .brand-corner{background:rgba(46,24,10,.78)}
+.compass-mini{
+  width:40px;height:40px;flex-shrink:0;
+  filter:drop-shadow(0 3px 7px rgba(176,126,18,.45));
+}
+.compass-needle{
+  transform-origin:60px 64px;
+  animation:needleSeek 5.5s ease-in-out infinite;
+}
+@keyframes needleSeek{
+  0%,100%{transform:rotate(-16deg)}
+  35%{transform:rotate(14deg)}
+  65%{transform:rotate(-6deg)}
+}
+.brand-corner-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-title{
+  font-family:Georgia,'Times New Roman','Palatino Linotype',serif;
+  font-style:italic;font-weight:900;
+  font-size:1.45rem;letter-spacing:.03em;
+  background:linear-gradient(105deg,#865706 0%,#cfa026 22%,#fff5b8 42%,#e5b83b 58%,#fff8d1 72%,#b58214 90%,#784e05 100%);
+  background-size:240% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 4px rgba(212,175,55,.35));
+  animation:goldSheen 4.4s linear infinite;
+}
+@keyframes goldSheen{
+  0%{background-position:120% 0}
+  100%{background-position:-120% 0}
+}
+.brand-mini-sub{
+  font-size:.58rem;font-weight:900;letter-spacing:.2em;color:#b5861b;margin-top:2px;
+}
+body[data-theme="night-xmas"] .brand-mini-sub,
+body[data-theme="cabin-xmas"] .brand-mini-sub{color:#f5d57a}
+
+/* 우측 상단 테마 & 이용 버튼 */
+.nav-right{
+  pointer-events:auto;position:relative;
+  display:flex;align-items:center;gap:8px;
+}
+.top-btn{
+  border:1.5px solid rgba(212,175,55,.68);
+  background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+  color:#5c400b;border-radius:999px;
+  padding:8px 15px;font-family:inherit;font-size:.82rem;font-weight:900;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  box-shadow:0 5px 16px rgba(0,0,0,.14);
+  transition:transform .14s,box-shadow .14s,background .15s;
+  white-space:nowrap;
+}
+.top-btn:hover{transform:translateY(-1.5px);box-shadow:0 7px 18px rgba(212,175,55,.35)}
+.top-btn:active{transform:scale(.96)}
+
+/* 테마 선택 드롭다운 패널 */
+.theme-menu{
+  position:absolute;top:calc(100% + 10px);right:0;width:230px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border:2px solid #d4af37;border-radius:18px;padding:10px;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
+  display:none;flex-direction:column;gap:6px;z-index:40;
+}
+.theme-menu.open{display:flex;animation:popMenu .18s ease-out}
+@keyframes popMenu{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.theme-menu-title{
+  font-size:.74rem;font-weight:900;color:#9a7014;padding:2px 6px 4px;
+  border-bottom:1px dashed rgba(212,175,55,.45);
+}
+.theme-opt{
+  width:100%;text-align:left;
+  border:1.5px solid rgba(212,175,55,.28);border-radius:12px;
+  background:#fffdf7;color:#2c2214;
+  padding:9px 11px;font-family:inherit;font-size:.82rem;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  transition:.14s;
+}
+.theme-opt:hover{border-color:#d4af37;background:#fff7db}
+.theme-opt.active{
+  background:linear-gradient(135deg,#fff0b3,#ffe082);
+  border-color:#b58214;color:#4a2f00;font-weight:900;
+}
+.theme-check{font-size:.8rem;opacity:0}
+.theme-opt.active .theme-check{opacity:1}
+
+/* ============================================================================
+   ❄️ 배경 레이어들 (눈 · 상단 솔가지 · 오너먼트 · 하단 트리/눈사람 · 밤하늘 · 벽난로)
+============================================================================ */
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.garland-top{position:fixed;top:0;left:0;right:0;height:130px;pointer-events:none;z-index:4;overflow:hidden}
+.garland-top svg{width:100%;height:100%;display:block}
+.fairy-glow{animation:twinkle 2.2s ease-in-out infinite alternate}
+.fairy-glow.d2{animation-delay:.7s}
+.fairy-glow.d3{animation-delay:1.4s}
+@keyframes twinkle{
+  0%{opacity:.45;filter:drop-shadow(0 0 2px rgba(255,215,90,.4))}
+  100%{opacity:1;filter:drop-shadow(0 0 9px rgba(255,200,55,.95))}
+}
+.hanging-orn{
+  position:fixed;top:52px;pointer-events:none;z-index:4;
+  transform-origin:top center;animation:swayOrn 4.6s ease-in-out infinite alternate;
+}
+.hanging-orn.left{left:22px}
+.hanging-orn.right{right:22px;animation-delay:1.5s}
+@keyframes swayOrn{0%{transform:rotate(-3.5deg)}100%{transform:rotate(3.5deg)}}
+.xmas-scene{position:fixed;left:0;right:0;bottom:0;height:255px;pointer-events:none;z-index:2;overflow:hidden}
+.xmas-scene svg{width:100%;height:100%;display:block}
+.cabin-hearth{
+  background:
+    radial-gradient(circle at 50% 100%,rgba(255,152,48,.48) 0%,rgba(235,88,20,.2) 28%,transparent 58%),
+    radial-gradient(circle at 12% 40%,rgba(255,208,110,.18),transparent 36%),
+    radial-gradient(circle at 88% 40%,rgba(255,208,110,.18),transparent 36%);
+  animation:hearthFlicker 3.2s ease-in-out infinite alternate;
+}
+@keyframes hearthFlicker{0%{opacity:.78}100%{opacity:1}}
+
+/* ============================================================================
+   🎵 메인 스테이지 & 플레이어 카드
+============================================================================ */
+.stage{
+  position:relative;z-index:6;
+  min-height:100vh;width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:84px 16px 36px;gap:12px;
+}
+.player-card{
+  width:100%;max-width:470px;
+  background:var(--card-bg);
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+  border:2px solid var(--card-border);
+  border-radius:28px;
+  padding:22px 22px 18px;
+  box-shadow:
+    0 22px 52px rgba(32,48,74,.22),
+    0 4px 18px rgba(212,175,55,.22),
+    inset 0 1px 0 rgba(255,255,255,.35);
+  position:relative;
+  transition:background .4s ease,border-color .4s ease;
+}
+.xmas-ribbon{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#b71c1c,#e53935);
+  color:#fff8dc;font-size:.72rem;font-weight:900;letter-spacing:.08em;
+  padding:4px 16px;border-radius:999px;
+  border:1.5px solid #f7d979;
+  box-shadow:0 4px 12px rgba(198,40,40,.34);
+  white-space:nowrap;
+}
+body[data-theme="default"] .xmas-ribbon{
+  background:linear-gradient(135deg,#9a6d0e,#d4af37);
+  color:#fffdf5;border-color:#fff5bd;box-shadow:0 4px 12px rgba(181,130,20,.32);
+}
+
+/* 커버 프레임 */
+.cover-frame{
+  position:relative;width:100%;aspect-ratio:16 / 10;max-height:265px;
+  border-radius:20px;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#fff9e6,#f4e4bc 60%,#e3c582 100%);
+  border:2.5px solid rgba(212,175,55,.78);
+  box-shadow:0 12px 26px rgba(40,30,10,.2);
+  margin:6px auto 14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.cover-frame.playing{
+  box-shadow:0 14px 32px rgba(212,175,55,.36),0 0 0 4px rgba(255,223,120,.26);
+}
+#mediaPlayer{width:100%;height:100%;object-fit:cover;display:block;background:#faf4e6;transition:transform .45s ease}
+.cover-frame.playing #mediaPlayer{transform:scale(1.015)}
+
+.cover-fallback{
+  position:absolute;inset:0;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(circle at 50% 35%,#fffdf5,#f5ebd2);
+  color:#8c6312;text-align:center;padding:18px;
+}
+.cover-fallback.show{display:flex}
+.cover-fallback .big-ic{font-size:3.2rem}
+.cover-fallback p{font-size:.8rem;line-height:1.5;color:#6d5a3b}
+
+.status-pill{
+  position:absolute;right:10px;bottom:10px;z-index:3;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(6px);
+  border:1px solid rgba(212,175,55,.7);border-radius:999px;
+  padding:4px 10px;font-size:.72rem;font-weight:900;color:#7a5308;
+  display:flex;align-items:center;gap:6px;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#b0b8c2}
+.status-pill.on .status-dot{background:#22c55e;box-shadow:0 0 8px #22c55e}
+
+/* 곡 정보 + 이퀄라이저 */
+.track-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.track-meta{min-width:0}
+.track-title{font-size:1.14rem;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist{font-size:.78rem;font-weight:700;color:#a07619;margin-top:2px}
+.eq-bars{display:flex;align-items:flex-end;gap:3px;height:22px;padding:2px 4px;flex-shrink:0}
+.eq-bar{width:4px;height:5px;border-radius:3px;background:linear-gradient(180deg,#e53935,#e2b33b);transition:height .12s ease}
+
+/* 시크바 */
+.seek-area{margin-bottom:13px}
+.seek-slider{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:7px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,#d4af37 0%,#e5e7eb 0%);
+  border:1px solid rgba(180,145,60,.25);
+}
+.seek-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff7c2,#d4af37 65%,#9a6d0e);
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer;
+}
+.seek-slider::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;
+  background:#d4af37;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer;
+}
+.time-row{
+  display:flex;justify-content:space-between;
+  font-size:.74rem;font-weight:800;color:var(--sub);margin-top:5px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* 메인 버튼 */
+.controls-main{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:13px}
+.ctl-btn{
+  border:1.5px solid rgba(212,175,55,.48);
+  background:var(--btn-bg);color:var(--btn-ink);border-radius:14px;
+  height:44px;min-width:48px;padding:0 10px;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;font-family:inherit;font-weight:900;font-size:.69rem;
+  box-shadow:0 4px 10px rgba(0,0,0,.12);
+  transition:transform .12s,box-shadow .12s,background .15s;
+}
+.ctl-btn svg{width:17px;height:17px;fill:currentColor}
+.ctl-btn:hover{transform:translateY(-2px);border-color:#d4af37;box-shadow:0 6px 14px rgba(184,134,11,.24)}
+.ctl-btn:active{transform:scale(.95)}
+
+.ctl-play{
+  width:62px;height:62px;border-radius:50%;padding:0;
+  border:2.5px solid #f7d979;
+  background:linear-gradient(145deg,#e53935,#b71c1c);color:#fffdf2;
+  box-shadow:0 8px 20px rgba(198,40,40,.36),inset 0 2px 4px rgba(255,255,255,.35);
+}
+.ctl-play svg{width:28px;height:28px}
+.ctl-play:hover{background:linear-gradient(145deg,#ef5350,#c62828);box-shadow:0 10px 24px rgba(198,40,40,.46)}
+.ctl-stop{border-color:rgba(31,111,67,.5)}
+
+/* 보조 컨트롤 */
+.controls-sub{
+  display:flex;align-items:center;justify-content:space-between;gap:7px;
+  padding:10px 0 12px;border-top:1px dashed rgba(212,175,55,.42);
+  flex-wrap:wrap;
+}
+.vol-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:118px}
+.vol-slider{
+  -webkit-appearance:none;appearance:none;
+  flex:1;height:5px;border-radius:99px;background:#d6dce5;outline:none;cursor:pointer;
+}
+.vol-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:13px;height:13px;border-radius:50%;
+  background:#d4af37;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);
+}
+.sub-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mini-btn{
+  border:1px solid rgba(212,175,55,.5);
+  background:#fffdf7;color:#5c4414;
+  border-radius:9px;padding:5px 9px;
+  font-family:inherit;font-size:.73rem;font-weight:800;
+  cursor:pointer;transition:.14s;white-space:nowrap;
+}
+.mini-btn:hover{border-color:#d4af37;background:#fff8e1}
+.mini-btn.on{background:linear-gradient(135deg,#1f6f43,#2e8b57);color:#fff;border-color:#1f6f43}
+.mini-btn.dl{background:linear-gradient(135deg,#d4af37,#f0cb5b);color:#3b2604;border-color:#b58214;font-weight:900}
+.mini-btn.dl:hover{filter:brightness(1.06)}
+
+/* 플레이리스트 */
+.playlist-box{border-top:1px solid rgba(212,175,55,.35);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.playlist-head{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;font-weight:900;color:#9a7014;padding:0 2px}
+.track-list{display:flex;flex-direction:column;gap:6px}
+.track-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:13px;
+  background:var(--track-bg);border:1.5px solid rgba(212,175,55,.34);
+  cursor:pointer;transition:.15s;
+}
+.track-item:hover{border-color:#d4af37;transform:translateX(2px)}
+.track-item.active{
+  background:linear-gradient(135deg,rgba(255,244,204,.94),rgba(255,235,235,.74));
+  border-color:#d4af37;box-shadow:0 4px 12px rgba(212,175,55,.22);
+}
+.ti-left{display:flex;align-items:center;gap:9px;min-width:0}
+.ti-badge{
+  width:32px;height:32px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#fff5cc,#f2d272);border:1px solid rgba(181,130,20,.4);
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+}
+.track-item.active .ti-badge{background:linear-gradient(135deg,#c62828,#e53935);color:#fff;border-color:#f7d979}
+.ti-text{min-width:0}
+.ti-name{font-size:.86rem;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti-sub{font-size:.71rem;color:#7a684a;font-weight:700}
+.ti-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.ti-dl{
+  border:1px solid rgba(212,175,55,.55);background:#fff;color:#7a5308;
+  border-radius:8px;padding:4px 8px;font-size:.72rem;font-weight:900;cursor:pointer;
+}
+.ti-dl:hover{background:#fff3c4;border-color:#b58214}
+
+/* ============================================================================
+   ℹ️ 이용 안내 모달 (AI 곡 설명 + Birds 공식 포털 링크 버튼)
+============================================================================ */
+#infoModal{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(8,12,22,.72);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+#infoModal.open{display:flex;animation:popMenu .2s ease-out}
+.info-card{
+  width:100%;max-width:440px;
+  background:linear-gradient(180deg,#fffef9,#faf2de);
+  border:2.5px solid #d4af37;border-radius:24px;padding:24px 24px 20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);color:#2c2214;text-align:center;
+  position:relative;
+}
+.info-close{
+  position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(181,130,20,.4);background:#fff;color:#6e4f0e;
+  font-size:.95rem;font-weight:900;cursor:pointer;
+}
+.info-close:hover{background:#fff3c4}
+.info-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#fff0b3,#f5d061);
+  border:1px solid #c5951d;border-radius:999px;
+  padding:4px 13px;font-size:.74rem;font-weight:900;color:#5a3c03;
+  margin-bottom:10px;
+}
+.info-card h2{
+  font-family:Georgia,'Times New Roman',serif;font-style:italic;
+  font-size:1.7rem;color:#8c5e08;margin-bottom:12px;
+}
+.info-box{
+  background:rgba(255,255,255,.85);border:1.5px solid rgba(212,175,55,.45);
+  border-radius:16px;padding:15px 16px;text-align:left;
+  font-size:.88rem;line-height:1.7;color:#3d3122;margin-bottom:16px;
+  word-break:keep-all;
+}
+.info-box p + p{margin-top:8px}
+.info-box strong{color:#9a6708}
+.portal-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:13px 16px;border-radius:14px;text-decoration:none;
+  background:linear-gradient(135deg,#b58214,#e5b83b,#f7dc79);
+  color:#2b1b02;font-weight:900;font-size:.94rem;
+  border:1.5px solid #9a6d0e;
+  box-shadow:0 6px 18px rgba(181,130,20,.35);
+  transition:transform .14s,filter .14s;
+}
+.portal-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.portal-btn:active{transform:scale(.97)}
+
+/* ❤️ 좋아요 버튼 & 🏆 랭킹 모달 */
+.head-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.like-btn{
+  border:1.5px solid rgba(212,175,55,.55);
+  background:var(--btn-bg);color:var(--btn-ink);
+  border-radius:999px;padding:5px 11px;
+  font-family:inherit;font-size:.78rem;font-weight:900;
+  display:inline-flex;align-items:center;gap:4px;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+.like-btn:hover{border-color:#e53935;transform:translateY(-1px)}
+.like-btn.liked{
+  background:linear-gradient(135deg,#e53935,#c62828);
+  color:#fff;border-color:#f7d979;
+  box-shadow:0 4px 12px rgba(229,57,53,.35);
+}
+.ti-likes{
+  font-size:.72rem;font-weight:900;color:#c62828;
+  background:rgba(229,57,53,.1);border:1px solid rgba(229,57,53,.28);
+  border-radius:999px;padding:2px 7px;white-space:nowrap;
+}
+body[data-theme="night-xmas"] .ti-likes{color:#ff9e9e;background:rgba(229,57,53,.24)}
+
+#rankModal{
+  position:fixed;inset:0;z-index:82;
+  background:rgba(8,12,22,.74);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+#rankModal.open{display:flex;animation:popMenu .2s ease-out}
+.rank-card{
+  width:100%;max-width:480px;max-height:86dvh;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#fffef9,#faf2de);
+  border:2.5px solid #d4af37;border-radius:24px;padding:20px 20px 16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);color:#2c2214;position:relative;
+}
+.rank-tabs{display:flex;gap:8px;margin:10px 0 10px}
+.rank-tab{
+  flex:1;padding:9px 8px;border-radius:12px;
+  border:1.5px solid rgba(212,175,55,.45);background:#fffdf7;
+  color:#6e4f0e;font-family:inherit;font-size:.82rem;font-weight:900;
+  cursor:pointer;transition:.14s;
+}
+.rank-tab.active{
+  background:linear-gradient(135deg,#c62828,#e53935);
+  color:#fff8dc;border-color:#f7d979;
+  box-shadow:0 4px 12px rgba(198,40,40,.28);
+}
+.rank-status{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:.73rem;font-weight:800;color:#7a684a;margin-bottom:8px;
+}
+.nick-bar{
+  display:flex;gap:6px;margin-bottom:10px;
+}
+.nick-input{
+  flex:1;padding:7px 11px;border-radius:10px;
+  border:1.5px solid rgba(212,175,55,.55);background:#fff;
+  color:#2c2214;font-family:inherit;font-size:.82rem;font-weight:800;outline:none;
+}
+.nick-input:focus{border-color:#c62828}
+.rank-list{
+  flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;
+  padding-right:3px;min-height:180px;max-height:360px;
+}
+.rank-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.88);
+  border:1.5px solid rgba(212,175,55,.36);text-align:left;
+}
+.rank-row.me{border-color:#c62828;background:linear-gradient(135deg,#fff6d6,#ffebeb)}
+.rank-pos{width:34px;text-align:center;font-weight:900;font-size:.95rem;color:#9a6d0e;flex-shrink:0}
+.rank-main{flex:1;min-width:0}
+.rank-name{font-size:.86rem;font-weight:900;color:#2b2114;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-sub{font-size:.71rem;font-weight:700;color:#7a684a;margin-top:1px}
+.rank-val{font-size:.86rem;font-weight:900;color:#c62828;white-space:nowrap;text-align:right}
+.rank-play-btn{
+  border:1px solid #d4af37;background:#fff8db;color:#6e4f0e;
+  border-radius:8px;padding:4px 8px;font-size:.72rem;font-weight:900;cursor:pointer;
+}
+.rank-play-btn:hover{background:#ffecb3}
+
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);
+  z-index:90;background:rgba(44,33,18,.92);color:#fff6d6;
+  border:1.5px solid #e2b33b;border-radius:999px;
+  padding:8px 18px;font-size:.82rem;font-weight:800;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint-line{text-align:center;font-size:.72rem;color:var(--hint-ink);font-weight:700}
+
+html,body{min-height:100dvh}
+.top-nav{
+  padding-top:calc(14px + env(safe-area-inset-top));
+  padding-left:calc(16px + env(safe-area-inset-left));
+  padding-right:calc(16px + env(safe-area-inset-right));
+}
+.stage{
+  min-height:100dvh;
+  padding-top:calc(78px + env(safe-area-inset-top));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+.player-card{transform-origin:center top;will-change:transform}
+.track-list{max-height:195px;overflow-y:auto;padding-right:2px}
+.track-list::-webkit-scrollbar{width:5px}
+.track-list::-webkit-scrollbar-thumb{background:rgba(212,175,55,.45);border-radius:99px}
+
+@media (max-width:640px){
+  .top-nav{
+    padding:calc(8px + env(safe-area-inset-top)) 10px 6px;
+    gap:8px;
+  }
+  .brand-corner{padding:4px 10px 4px 6px;gap:7px}
+  .brand-title{font-size:1.12rem}
+  .brand-mini-sub{font-size:.52rem}
+  .compass-mini{width:30px;height:30px}
+  .top-btn{padding:6px 10px;font-size:.74rem}
+  .stage{
+    padding:calc(68px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  .player-card{
+    max-width:410px;padding:18px 14px 14px;border-radius:22px;
+  }
+  .cover-frame{aspect-ratio:16 / 9;max-height:200px;margin:4px auto 11px;border-radius:16px}
+  .track-title{font-size:1.02rem}
+  .controls-main{gap:6px;margin-bottom:10px}
+  .ctl-btn{height:40px;min-width:44px;padding:0 7px;font-size:.65rem}
+  .ctl-play{width:56px;height:56px}
+  .ctl-play svg{width:24px;height:24px}
+  .controls-sub{padding:8px 0 10px;gap:6px}
+  .mini-btn{padding:5px 7px;font-size:.7rem}
+  .track-list{max-height:165px}
+  .hint-line{display:none}
+  .hanging-orn{display:none}
+  .xmas-scene{height:155px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .stage{padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:10px}
+  .cover-frame{max-height:150px}
+  .track-list{max-height:120px}
+  .hint-line{display:none}
+}
+</style>
+</head>
+<body data-theme="white-xmas">
+
+<!-- ✨ 시작 인트로 오버레이 (화려하게 등장 후 자동 입장) -->
+<div id="introOverlay" title="클릭하면 바로 입장합니다">
+  <div class="intro-rays"></div>
+  <div class="intro-ring"></div>
+  <div class="intro-core">
+    <svg class="intro-compass" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="iGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff9cf"/>
+          <stop offset="40%" stop-color="#e5b83b"/>
+          <stop offset="75%" stop-color="#b58214"/>
+          <stop offset="100%" stop-color="#784e05"/>
+        </linearGradient>
+        <radialGradient id="iDial" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#fdf4d7"/>
+          <stop offset="100%" stop-color="#e8cf8a"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="11" r="7" fill="none" stroke="url(#iGold)" stroke-width="3.5"/>
+      <rect x="55" y="15" width="10" height="6" rx="2" fill="url(#iGold)"/>
+      <circle cx="60" cy="64" r="46" fill="url(#iGold)"/>
+      <circle cx="60" cy="64" r="39" fill="url(#iDial)" stroke="#8c5e08" stroke-width="1.6"/>
+      <circle cx="60" cy="64" r="33" fill="none" stroke="#c29327" stroke-width="1.3" stroke-dasharray="2.5 4.2"/>
+      <polygon points="60,36 65,59 88,64 65,69 60,92 55,69 32,64 55,59" fill="url(#iGold)" opacity="0.55" transform="rotate(45 60 64)"/>
+      <polygon points="60,26 67,57 98,64 67,71 60,102 53,71 22,64 53,57" fill="url(#iGold)" stroke="#7a5006" stroke-width="1.2"/>
+      <g class="compass-needle">
+        <polygon points="60,30 65,64 60,60 55,64" fill="#c62828" stroke="#7f1d1d" stroke-width="1"/>
+        <polygon points="60,98 65,64 60,68 55,64" fill="#e2b33b" stroke="#7a5006" stroke-width="1"/>
+      </g>
+      <circle cx="60" cy="64" r="6" fill="#fff7c4" stroke="#8c5e08" stroke-width="2"/>
+      <circle cx="60" cy="64" r="2.2" fill="#c62828"/>
+    </svg>
+    <div class="intro-title">Birds audio</div>
+    <div class="intro-sub">GOLDEN COMPASS SOUND</div>
+    <div class="intro-bar"><span></span></div>
+  </div>
+</div>
+
+<!-- 🧭 상단 고정 바: 왼쪽 위 Birds audio 마크 / 오른쪽 위 테마 · 이용 -->
+<nav class="top-nav">
+  <div class="brand-corner">
+    <svg class="compass-mini" viewBox="0 0 120 120" aria-label="Birds 황금 나침판 마크">
+      <defs>
+        <linearGradient id="cGold1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff8cc"/>
+          <stop offset="35%" stop-color="#e5b83b"/>
+          <stop offset="70%" stop-color="#b58214"/>
+          <stop offset="100%" stop-color="#784e05"/>
+        </linearGradient>
+        <radialGradient id="cDial" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="72%" stop-color="#fdf4d7"/>
+          <stop offset="100%" stop-color="#e8cf8a"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="11" r="7" fill="none" stroke="url(#cGold1)" stroke-width="3.5"/>
+      <rect x="55" y="15" width="10" height="6" rx="2" fill="url(#cGold1)"/>
+      <circle cx="60" cy="64" r="46" fill="url(#cGold1)"/>
+      <circle cx="60" cy="64" r="39" fill="url(#cDial)" stroke="#8c5e08" stroke-width="1.6"/>
+      <circle cx="60" cy="64" r="33" fill="none" stroke="#c29327" stroke-width="1.3" stroke-dasharray="2.5 4.2"/>
+      <polygon points="60,36 65,59 88,64 65,69 60,92 55,69 32,64 55,59" fill="url(#cGold1)" opacity="0.55" transform="rotate(45 60 64)"/>
+      <polygon points="60,26 67,57 98,64 67,71 60,102 53,71 22,64 53,57" fill="url(#cGold1)" stroke="#7a5006" stroke-width="1.2"/>
+      <g class="compass-needle">
+        <polygon points="60,30 65,64 60,60 55,64" fill="#c62828" stroke="#7f1d1d" stroke-width="1"/>
+        <polygon points="60,98 65,64 60,68 55,64" fill="#e2b33b" stroke="#7a5006" stroke-width="1"/>
+      </g>
+      <circle cx="60" cy="64" r="6" fill="#fff7c4" stroke="#8c5e08" stroke-width="2"/>
+      <circle cx="60" cy="64" r="2.2" fill="#c62828"/>
+    </svg>
+    <div class="brand-corner-txt">
+      <span class="brand-title">Birds audio</span>
+      <span class="brand-mini-sub">GOLDEN COMPASS</span>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <button type="button" class="top-btn" id="btnRankOpen">🏆 랭킹</button>
+    <button type="button" class="top-btn" id="btnInfoOpen">ℹ️ 이용</button>
+    <button type="button" class="top-btn" id="btnThemeToggle">🎨 테마</button>
+    <div class="theme-menu" id="themeMenu" role="menu">
+      <div class="theme-menu-title">🎨 배경 테마 선택</div>
+      <button type="button" class="theme-opt" data-theme="white-xmas"><span>❄️ 화이트 크리스마스</span><span class="theme-check">✔</span></button>
+      <button type="button" class="theme-opt" data-theme="cabin-xmas"><span>🪵 크리스마스 오두막</span><span class="theme-check">✔</span></button>
+      <button type="button" class="theme-opt" data-theme="night-xmas"><span>🌙 크리스마스 밤</span><span class="theme-check">✔</span></button>
+      <button type="button" class="theme-opt" data-theme="default"><span>✨ 기본 테마</span><span class="theme-check">✔</span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- 🌙 크리스마스 밤 전용 초승달 & 별빛 하늘 -->
+<div class="night-sky" aria-hidden="true">
+  <svg width="100%" height="100%" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice">
+    <circle cx="230" cy="145" r="56" fill="rgba(255,244,185,.14)"/>
+    <circle cx="230" cy="145" r="34" fill="#fff5b8"/>
+    <circle cx="245" cy="136" r="30" fill="#08132d"/>
+    <g fill="#fff8d6">
+      <circle cx="120" cy="120" r="2.2" class="fairy-glow"/>
+      <circle cx="380" cy="95" r="1.8" class="fairy-glow d2"/>
+      <circle cx="520" cy="160" r="2.4" class="fairy-glow d3"/>
+      <circle cx="680" cy="110" r="1.7" class="fairy-glow"/>
+      <circle cx="860" cy="140" r="2.3" class="fairy-glow d2"/>
+      <circle cx="1040" cy="95" r="2.1" class="fairy-glow d3"/>
+      <circle cx="1210" cy="155" r="2.5" class="fairy-glow"/>
+      <circle cx="1330" cy="115" r="1.8" class="fairy-glow d2"/>
+      <circle cx="165" cy="270" r="1.6" class="fairy-glow d3"/>
+      <circle cx="1285" cy="260" r="2.0" class="fairy-glow"/>
+      <circle cx="440" cy="230" r="1.5" class="fairy-glow d2"/>
+      <circle cx="990" cy="220" r="1.7" class="fairy-glow d3"/>
+    </g>
+  </svg>
+</div>
+
+<!-- 🪵 크리스마스 오두막 전용 벽난로 온기 광원 -->
+<div class="cabin-hearth" aria-hidden="true"></div>
+
+<!-- 실시간 눈 내림 배경 캔버스 -->
+<canvas id="snowCanvas"></canvas>
+
+<!-- 상단 솔가지 & 전구 -->
+<div class="garland-top" aria-hidden="true">
+  <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+    <path d="M0,0 L1440,0 L1440,20 Q1260,58 1080,24 Q900,62 720,22 Q540,62 360,24 Q180,58 0,20 Z" fill="#175232" opacity="0.93"/>
+    <path d="M0,0 L1440,0 L1440,12 Q1260,44 1080,14 Q900,48 720,12 Q540,48 360,14 Q180,44 0,12 Z" fill="#24784a" opacity="0.88"/>
+    <path d="M0,20 Q180,60 360,24 Q540,64 720,22 Q900,64 1080,24 Q1260,60 1440,20" fill="none" stroke="#d4af37" stroke-width="2.4"/>
+    <circle cx="180" cy="43" r="5.5" fill="#ffd54f" class="fairy-glow"/>
+    <circle cx="270" cy="34" r="6" fill="#e2b33b"/>
+    <circle cx="450" cy="39" r="5.5" fill="#ffd54f" class="fairy-glow d2"/>
+    <circle cx="540" cy="48" r="7" fill="#d32f2f"/>
+    <circle cx="630" cy="36" r="5.5" fill="#ffd54f" class="fairy-glow d3"/>
+    <circle cx="810" cy="37" r="5.5" fill="#ffd54f" class="fairy-glow"/>
+    <circle cx="900" cy="48" r="7" fill="#d32f2f"/>
+    <circle cx="990" cy="36" r="5.5" fill="#ffd54f" class="fairy-glow d2"/>
+    <circle cx="1170" cy="34" r="6" fill="#e2b33b"/>
+    <circle cx="1260" cy="43" r="5.5" fill="#ffd54f" class="fairy-glow d3"/>
+  </svg>
+</div>
+
+<!-- 좌우 매달린 오너먼트 -->
+<div class="hanging-orn left" aria-hidden="true">
+  <svg width="74" height="165" viewBox="0 0 74 165">
+    <line x1="22" y1="0" x2="22" y2="82" stroke="#c89d28" stroke-width="2"/>
+    <rect x="16" y="78" width="12" height="7" rx="2" fill="#d4af37"/>
+    <circle cx="22" cy="103" r="19" fill="#c62828" stroke="#f7d979" stroke-width="2"/>
+    <path d="M5,103 Q22,112 39,103" fill="none" stroke="#ffd54f" stroke-width="2.2"/>
+    <circle cx="15" cy="96" r="4" fill="rgba(255,255,255,.45)"/>
+    <line x1="54" y1="0" x2="54" y2="120" stroke="#c89d28" stroke-width="1.8"/>
+    <rect x="49" y="116" width="10" height="6" rx="2" fill="#b58214"/>
+    <circle cx="54" cy="138" r="16" fill="#e2b33b" stroke="#fff3b0" stroke-width="2"/>
+    <circle cx="48" cy="132" r="3.5" fill="rgba(255,255,255,.55)"/>
+  </svg>
+</div>
+<div class="hanging-orn right" aria-hidden="true">
+  <svg width="74" height="165" viewBox="0 0 74 165">
+    <line x1="20" y1="0" x2="20" y2="118" stroke="#c89d28" stroke-width="1.8"/>
+    <rect x="15" y="114" width="10" height="6" rx="2" fill="#b58214"/>
+    <circle cx="20" cy="136" r="16" fill="#1f6f43" stroke="#f7d979" stroke-width="2"/>
+    <circle cx="15" cy="130" r="3.5" fill="rgba(255,255,255,.45)"/>
+    <line x1="52" y1="0" x2="52" y2="80" stroke="#c89d28" stroke-width="2"/>
+    <rect x="46" y="76" width="12" height="7" rx="2" fill="#d4af37"/>
+    <circle cx="52" cy="101" r="19" fill="#c62828" stroke="#f7d979" stroke-width="2"/>
+    <path d="M35,101 Q52,110 69,101" fill="none" stroke="#ffd54f" stroke-width="2.2"/>
+    <circle cx="45" cy="94" r="4" fill="rgba(255,255,255,.45)"/>
+  </svg>
+</div>
+
+<!-- 하단 크리스마스 트리 · 선물상자 · 눈사람 · 눈 언덕 -->
+<div class="xmas-scene" aria-hidden="true">
+  <svg viewBox="0 0 1440 255" preserveAspectRatio="xMidYMax slice">
+    <path d="M0,168 Q280,104 580,162 T1160,148 Q1330,124 1440,158 L1440,255 L0,255 Z" fill="#e5f0fb"/>
+    <g transform="translate(88, 48)">
+      <rect x="42" y="142" width="18" height="36" rx="3" fill="#6d4c41"/>
+      <polygon points="51,12 10,80 92,80" fill="#1f6f43"/>
+      <polygon points="51,46 2,118 100,118" fill="#1b5e3a"/>
+      <polygon points="51,82 -8,154 110,154" fill="#144d2e"/>
+      <path d="M29,50 Q51,60 73,50" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M18,94 Q51,106 84,94" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="51,-2 55,9 67,9 57,16 61,27 51,20 41,27 45,16 35,9 47,9" fill="#ffd54f" stroke="#b58214" stroke-width="1.2"/>
+      <circle cx="39" cy="68" r="5" fill="#e53935"/>
+      <circle cx="64" cy="72" r="4.5" fill="#ffd54f" class="fairy-glow"/>
+      <circle cx="28" cy="112" r="5.5" fill="#ffd54f" class="fairy-glow d2"/>
+      <circle cx="56" cy="108" r="5.5" fill="#e53935"/>
+      <circle cx="78" cy="115" r="4.5" fill="#fff"/>
+      <circle cx="20" cy="142" r="5.5" fill="#e53935"/>
+      <circle cx="52" cy="140" r="5" fill="#ffd54f" class="fairy-glow d3"/>
+      <circle cx="84" cy="143" r="5.5" fill="#e53935"/>
+    </g>
+    <g transform="translate(190, 182)">
+      <rect x="0" y="10" width="44" height="36" rx="5" fill="#c62828" stroke="#8e1b1b" stroke-width="1.5"/>
+      <rect x="19" y="10" width="6" height="36" fill="#ffd54f"/>
+      <rect x="0" y="25" width="44" height="6" fill="#ffd54f"/>
+      <path d="M22,10 C12,0 8,10 22,10 C36,10 32,0 22,10" fill="none" stroke="#ffd54f" stroke-width="3"/>
+      <rect x="52" y="20" width="34" height="26" rx="4" fill="#1f6f43" stroke="#144d2e" stroke-width="1.5"/>
+      <rect x="66" y="20" width="5" height="26" fill="#e53935"/>
+      <rect x="52" y="30" width="34" height="5" fill="#e53935"/>
+    </g>
+    <g transform="translate(1250, 54)">
+      <rect x="42" y="140" width="18" height="34" rx="3" fill="#6d4c41"/>
+      <polygon points="51,14 12,80 90,80" fill="#1f6f43"/>
+      <polygon points="51,48 4,116 98,116" fill="#1b5e3a"/>
+      <polygon points="51,82 -6,152 108,152" fill="#144d2e"/>
+      <path d="M30,52 Q51,62 72,52" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M20,94 Q51,106 82,94" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="51,0 55,11 67,11 57,18 61,29 51,22 41,29 45,18 35,11 47,11" fill="#ffd54f" stroke="#b58214" stroke-width="1.2"/>
+      <circle cx="42" cy="70" r="5" fill="#ffd54f" class="fairy-glow"/>
+      <circle cx="66" cy="74" r="5" fill="#e53935"/>
+      <circle cx="32" cy="110" r="5" fill="#e53935"/>
+      <circle cx="62" cy="112" r="5.5" fill="#ffd54f" class="fairy-glow d2"/>
+      <circle cx="24" cy="142" r="5" fill="#ffd54f" class="fairy-glow d3"/>
+      <circle cx="58" cy="140" r="5.5" fill="#e53935"/>
+      <circle cx="82" cy="144" r="4.5" fill="#fff"/>
+    </g>
+    <g transform="translate(1156, 130)">
+      <circle cx="32" cy="68" r="26" fill="#ffffff" stroke="#c8dcf0" stroke-width="2"/>
+      <circle cx="32" cy="34" r="18" fill="#ffffff" stroke="#c8dcf0" stroke-width="2"/>
+      <rect x="16" y="45" width="32" height="8" rx="4" fill="#c62828"/>
+      <rect x="38" y="49" width="7" height="18" rx="3" fill="#c62828"/>
+      <circle cx="26" cy="30" r="2.4" fill="#2c251c"/>
+      <circle cx="38" cy="30" r="2.4" fill="#2c251c"/>
+      <polygon points="32,33 45,36 32,39" fill="#fb8c00"/>
+      <circle cx="32" cy="62" r="2.5" fill="#2c251c"/>
+      <circle cx="32" cy="72" r="2.5" fill="#2c251c"/>
+      <path d="M16,22 Q32,-2 50,18 Z" fill="#c62828"/>
+      <rect x="14" y="18" width="36" height="6" rx="3" fill="#ffffff" stroke="#d5e5f5" stroke-width="1"/>
+      <circle cx="51" cy="18" r="4.5" fill="#ffffff" stroke="#d5e5f5" stroke-width="1"/>
+    </g>
+    <path d="M0,214 Q360,172 720,212 T1440,202 L1440,255 L0,255 Z" fill="#ffffff"/>
+  </svg>
+</div>
+
+<!-- 🎵 메인 플레이어 -->
+<main class="stage">
+  <section class="player-card" aria-label="Birds audio 오디오 재생기">
+    <div class="xmas-ribbon" id="cardRibbon">❄ MERRY CHRISTMAS · BIRDS AUDIO ❄</div>
+
+    <div class="cover-frame" id="coverFrame">
+      <video id="mediaPlayer" preload="metadata" playsinline></video>
+      <div class="cover-fallback" id="coverFallback">
+        <div class="big-ic" id="fallbackIcon">🎄🎵</div>
+        <strong id="fallbackName">The_Winter_Carnival.mp4</strong>
+        <p>같은 폴더에 해당 <b>.mp4</b> 파일을 두거나<br>아래 <b>📂 파일</b> 버튼으로 직접 열어 주세요.</p>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusTxt">대기 중</span>
+      </div>
+    </div>
+
+    <div class="track-head">
+      <div class="track-meta">
+        <div class="track-title" id="trackTitle">The Winter Carnival</div>
+        <div class="track-artist" id="trackSub">Birds audio · Christmas Edition</div>
+      </div>
+      <div class="head-right">
+        <button type="button" class="like-btn" id="btnLike" title="이 노래 좋아요">
+          <span id="likeHeart">🤍</span><span id="likeCount">0</span>
+        </button>
+        <div class="eq-bars" id="eqBars" aria-hidden="true">
+          <span class="eq-bar"></span><span class="eq-bar"></span>
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="seek-area">
+      <input type="range" id="seekBar" class="seek-slider" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+      <div class="time-row">
+        <span id="curTime">00:00</span>
+        <span id="durTime">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls-main">
+      <button type="button" class="ctl-btn" id="btnRestart" title="처음부터 다시 (R)">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+        <span>처음부터</span>
+      </button>
+      <button type="button" class="ctl-btn" id="btnPrev" title="이전 곡">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        <span>이전곡</span>
+      </button>
+      <button type="button" class="ctl-btn ctl-play" id="btnPlayPause" title="재생 / 일시정지 (Space)" aria-label="재생 또는 일시정지">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button type="button" class="ctl-btn ctl-stop" id="btnStop" title="중지 (S)">
+        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        <span>중지</span>
+      </button>
+      <button type="button" class="ctl-btn" id="btnNext" title="다음 곡">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        <span>다음곡</span>
+      </button>
+    </div>
+
+    <div class="controls-sub">
+      <div class="vol-wrap">
+        <button type="button" class="mini-btn" id="btnMute" title="음소거 (M)">🔊</button>
+        <input type="range" id="volBar" class="vol-slider" min="0" max="1" step="0.01" value="0.85" aria-label="볼륨">
+      </div>
+      <div class="sub-actions">
+        <button type="button" class="mini-btn" id="btnLoop" title="현재 곡 반복">🔁 반복</button>
+        <button type="button" class="mini-btn" id="btnSpeed" title="재생 속도">1.0x</button>
+        <button type="button" class="mini-btn dl" id="btnDownload" title="현재 노래 다운로드 (D)">⬇️ 다운로드</button>
+        <button type="button" class="mini-btn" id="btnFile" title="내 PC 음악 파일 추가">📂 파일</button>
+        <input type="file" id="fileInput" accept="video/mp4,audio/*,video/*" style="display:none">
+      </div>
+    </div>
+
+    <div class="playlist-box">
+      <div class="playlist-head">
+        <span>🎼 수록곡 리스트</span>
+        <span id="trackCountTxt">3곡</span>
+      </div>
+      <div class="track-list" id="trackList"></div>
+    </div>
+  </section>
+
+  <div class="hint-line">단축키: Space 재생/일시정지 · S 중지 · R 처음부터 · D 다운로드 · ←/→ 5초 이동 · M 음소거</div>
+</main>
+
+<!-- ℹ️ 이용 안내 모달 -->
+<div id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="info-card">
+    <button type="button" class="info-close" id="btnInfoClose" aria-label="닫기">✖</button>
+    <div class="info-badge">🧭 BIRDS AUDIO 이용 안내</div>
+    <h2 id="infoModalTitle">Birds audio</h2>
+    <div class="info-box">
+      <p>🎵 <strong>Birds 음악을 모아뒀습니다.</strong></p>
+      <p>✨ 수록된 모든 곡은 <strong>제미나이(Gemini) 생성형 AI를 활용해 1대1 대화로 만들어낸 AI 곡</strong>입니다.</p>
+      <p>🎧 원하는 곡을 선택해 감상하거나 <strong>다운로드</strong> 버튼으로 소장해 보세요. 우측 상단 <strong>테마</strong> 버튼으로 분위기에 맞는 배경을 자유롭게 바꿀 수 있습니다.</p>
+    </div>
+    <a class="portal-btn" href="https://koccer95-oss.github.io/birds.games/" target="_blank" rel="noopener noreferrer">
+      🧭 Birds 공식 포털 바로가기 ↗
+    </a>
+  </div>
+</div>
+
+<!-- 🏆 실시간 랭킹 모달 (노래 좋아요 랭킹 · 플레이 타임 랭킹) -->
+<div id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+  <div class="rank-card">
+    <button type="button" class="info-close" id="btnRankClose" aria-label="닫기">✖</button>
+    <div class="info-badge">🏆 BIRDS AUDIO LIVE RANKING</div>
+    <h2 id="rankModalTitle" style="font-family:Georgia,serif;font-style:italic;font-size:1.5rem;color:#8c5e08;text-align:center;">실시간 랭킹</h2>
+
+    <div class="rank-tabs">
+      <button type="button" class="rank-tab active" data-rtab="likes">❤️ 노래 좋아요</button>
+      <button type="button" class="rank-tab" data-rtab="playtime">⏱️ 플레이 타임</button>
+    </div>
+
+    <div class="rank-status">
+      <span id="rankSyncStatus">🟡 서버 확인 중...</span>
+      <button type="button" class="mini-btn" id="btnRankRefresh">🔄 새로고침</button>
+    </div>
+
+    <div id="totalPlayBanner" style="display:none;background:linear-gradient(135deg,#fff4cc,#ffe8e8);border:1.5px solid #d4af37;border-radius:12px;padding:8px 12px;margin-bottom:10px;text-align:center;font-size:.82rem;font-weight:900;color:#6e4f0e;">
+      🌍 전체 유저 총 누적 플레이 타임: <span id="totalPlayAllTxt" style="color:#c62828">0초</span>
+    </div>
+
+    <div class="rank-list" id="rankList"></div>
+  </div>
+</div>
+
+<div id="toast">알림</div>
+
+<script>
+/* ============================================================================
+   1. 화려한 시작 인트로 (2.5초 후 자동 입장 / 클릭 시 즉시 입장)
+============================================================================ */
+(function initIntro(){
+  const intro = document.getElementById('introOverlay');
+  let closed = false;
+  function enterPlayer(){
+    if(closed) return;
+    closed = true;
+    intro.classList.add('hide');
+    setTimeout(() => { intro.style.display = 'none'; }, 780);
+  }
+  intro.addEventListener('click', enterPlayer);
+  setTimeout(enterPlayer, 2500);
+})();
+
+/* ============================================================================
+   2. 테마 전환 시스템 (4종 · localStorage 저장) & 이용 안내 모달
+============================================================================ */
+const THEME_NAMES = {
+  'white-xmas': '❄️ 화이트 크리스마스 테마',
+  'cabin-xmas': '🪵 크리스마스 오두막 테마',
+  'night-xmas': '🌙 크리스마스 밤 테마',
+  'default':    '✨ 기본 테마'
+};
+let currentTheme = localStorage.getItem('birds_audio_theme') || 'white-xmas';
+if(!THEME_NAMES[currentTheme]) currentTheme = 'white-xmas';
+
+const themeMenu = document.getElementById('themeMenu');
+const btnThemeToggle = document.getElementById('btnThemeToggle');
+const cardRibbon = document.getElementById('cardRibbon');
+const infoModal = document.getElementById('infoModal');
+
+function applyTheme(themeKey, notify = false){
+  currentTheme = THEME_NAMES[themeKey] ? themeKey : 'white-xmas';
+  document.body.setAttribute('data-theme', currentTheme);
+  localStorage.setItem('birds_audio_theme', currentTheme);
+
+  document.querySelectorAll('.theme-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === currentTheme);
+  });
+
+  if(currentTheme === 'default'){
+    cardRibbon.textContent = '✦ BIRDS AUDIO · OFFICIAL SOUND ✦';
+  } else if(currentTheme === 'cabin-xmas'){
+    cardRibbon.textContent = '🔥 COZY CHRISTMAS CABIN · BIRDS AUDIO 🔥';
+  } else if(currentTheme === 'night-xmas'){
+    cardRibbon.textContent = '🌙 SILENT NIGHT · BIRDS AUDIO 🌙';
+  } else {
+    cardRibbon.textContent = '❄ MERRY CHRISTMAS · BIRDS AUDIO ❄';
+  }
+
+  if(notify) showToast(`🎨 ${THEME_NAMES[currentTheme]} 적용 완료!`);
+}
+
+btnThemeToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  themeMenu.classList.toggle('open');
+});
+themeMenu.addEventListener('click', (e) => {
+  const opt = e.target.closest('.theme-opt');
+  if(!opt) return;
+  applyTheme(opt.dataset.theme, true);
+  themeMenu.classList.remove('open');
+});
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.nav-right')) themeMenu.classList.remove('open');
+});
+
+/* 이용 안내 모달 */
+document.getElementById('btnInfoOpen').addEventListener('click', () => {
+  themeMenu.classList.remove('open');
+  infoModal.classList.add('open');
+});
+document.getElementById('btnInfoClose').addEventListener('click', () => infoModal.classList.remove('open'));
+infoModal.addEventListener('click', (e) => {
+  if(e.target === infoModal) infoModal.classList.remove('open');
+});
+
+/* ============================================================================
+   3. 실시간 눈 내림 배경 엔진 (테마별 색상 자동 연동)
+============================================================================ */
+(function initSnow(){
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const flakes = [];
+  const FLAKE_COUNT = 140;
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeFlake(randomY){
+    const roll = Math.random();
+    const kind = roll < 0.22 ? 'crystal' : (roll < 0.31 ? 'gold' : 'dot');
+    const r = kind === 'crystal' ? (4.4 + Math.random() * 4.4) : (1.9 + Math.random() * 3.1);
+    return {
+      x: Math.random() * W,
+      y: randomY ? Math.random() * H : -16 - Math.random() * 40,
+      r,
+      vy: 0.45 + Math.random() * 1.35 + (r * 0.08),
+      vx: (Math.random() - 0.5) * 0.45,
+      swayAmp: 0.35 + Math.random() * 0.9,
+      swayFreq: 0.008 + Math.random() * 0.016,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.018,
+      alpha: 0.55 + Math.random() * 0.4,
+      kind
+    };
+  }
+
+  function drawCrystal(x, y, r, rot, alpha, isDarkBg){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = isDarkBg
+      ? `rgba(225, 242, 255, ${alpha * 0.9})`
+      : `rgba(128, 178, 222, ${alpha * 0.85})`;
+    ctx.lineWidth = 1.25;
+    ctx.lineCap = 'round';
+    for(let i = 0; i < 6; i++){
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(0, -r);
+      ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.26, -r * 0.78);
+      ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.26, -r * 0.78);
+      ctx.stroke();
+    }
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for(let i = 0; i < FLAKE_COUNT; i++) flakes.push(makeFlake(true));
+  window.addEventListener('resize', resize);
+
+  let tick = 0;
+  function frame(){
+    tick++;
+    ctx.clearRect(0, 0, W, H);
+    const isDefault = (currentTheme === 'default');
+    const isDarkBg = (currentTheme === 'night-xmas' || currentTheme === 'cabin-xmas');
+    const wind = Math.sin(tick * 0.005) * 0.35;
+
+    for(let i = 0; i < flakes.length; i++){
+      const f = flakes[i];
+      f.y += isDefault ? f.vy * 0.45 : f.vy;
+      f.x += f.vx + wind + Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
+      f.rot += f.vRot;
+
+      if(f.y > H + 20 || f.x < -30 || f.x > W + 30){
+        flakes[i] = makeFlake(false);
+        continue;
+      }
+
+      // 기본 테마에서는 눈 대신 은은한 황금빛 입자만 살짝 떠다님
+      if(isDefault){
+        if(f.kind !== 'gold') continue;
+        const tw = 0.35 + 0.65 * Math.sin(tick * 0.06 + f.phase);
+        ctx.fillStyle = `rgba(212, 175, 55, ${f.alpha * tw * 0.45})`;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.75, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
+
+      if(f.kind === 'crystal'){
+        drawCrystal(f.x, f.y, f.r, f.rot, f.alpha, isDarkBg);
+      } else if(f.kind === 'gold'){
+        const tw = 0.5 + 0.5 * Math.sin(tick * 0.08 + f.phase);
+        ctx.fillStyle = `rgba(245, 204, 86, ${f.alpha * tw * 0.85})`;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.85, 0, Math.PI * 2); ctx.fill();
+      } else {
+        if(!isDarkBg){
+          ctx.fillStyle = `rgba(148, 192, 230, ${f.alpha * 0.55})`;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 0.9, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + (isDarkBg ? 0.1 : 0.15))})`;
+        ctx.beginPath(); ctx.arc(f.x, f.y, isDarkBg ? f.r * 0.88 : f.r * 0.72, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================================
+   4. Birds audio 플레이리스트 & 재생/다운로드 컨트롤
+============================================================================ */
+const TRACKS = [
+  {
+    id: 'winter_carnival',
+    title: 'The Winter Carnival',
+    sub: 'Birds audio · Christmas Edition',
+    file: 'The_Winter_Carnival.mp4',
+    downloadName: 'The_Winter_Carnival.mp4',
+    icon: '🎄'
+  },
+  {
+    id: 'apex_of_the_arena',
+    title: '렌 모래시계 공식 BGM',
+    sub: 'Apex of the Arena · Official OST',
+    file: 'Apex_of_the_Arena.mp4',
+    downloadName: 'Apex_of_the_Arena.mp4',
+    icon: '⏳'
+  },
+  {
+    id: 'gilded_steps_at_dawn',
+    title: 'Gilded Steps at Dawn',
+    sub: 'Birds audio · Golden Dawn',
+    file: 'Gilded_Steps_at_Dawn.mp4',
+    downloadName: 'Gilded_Steps_at_Dawn.mp4',
+    icon: '🌅'
+  }
+];
+
+const media = document.getElementById('mediaPlayer');
+const coverFrame = document.getElementById('coverFrame');
+const coverFallback = document.getElementById('coverFallback');
+const fallbackIcon = document.getElementById('fallbackIcon');
+const fallbackName = document.getElementById('fallbackName');
+const statusPill = document.getElementById('statusPill');
+const statusTxt = document.getElementById('statusTxt');
+const trackTitle = document.getElementById('trackTitle');
+const trackSub = document.getElementById('trackSub');
+const trackListEl = document.getElementById('trackList');
+const trackCountTxt = document.getElementById('trackCountTxt');
+const seekBar = document.getElementById('seekBar');
+const curTimeEl = document.getElementById('curTime');
+const durTimeEl = document.getElementById('durTime');
+const btnPlayPause = document.getElementById('btnPlayPause');
+const playIcon = document.getElementById('playIcon');
+const btnStop = document.getElementById('btnStop');
+const btnRestart = document.getElementById('btnRestart');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnMute = document.getElementById('btnMute');
+const volBar = document.getElementById('volBar');
+const btnLoop = document.getElementById('btnLoop');
+const btnSpeed = document.getElementById('btnSpeed');
+const btnDownload = document.getElementById('btnDownload');
+const btnFile = document.getElementById('btnFile');
+const fileInput = document.getElementById('fileInput');
+const eqBars = Array.from(document.querySelectorAll('.eq-bar'));
+const toastEl = document.getElementById('toast');
+
+const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
+const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+const SPEEDS = [0.75, 1.0, 1.25, 1.5];
+
+let currentIdx = 0;
+let speedIdx = 1;
+let isSeeking = false;
+let prevVol = 0.85;
+let toastTimer = null;
+
+media.volume = prevVol;
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function fmtTime(sec){
+  if(!isFinite(sec) || sec < 0) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function paintSeekFill(pct){
+  const c = Math.max(0, Math.min(100, pct));
+  seekBar.style.background = `linear-gradient(90deg, #d4af37 0%, #e53935 ${c}%, #e5e7eb ${c}%)`;
+}
+
+function setStatus(label, playing){
+  statusTxt.textContent = label;
+  statusPill.classList.toggle('on', playing);
+  coverFrame.classList.toggle('playing', playing);
+  playIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+}
+
+function renderPlaylist(){
+  trackCountTxt.textContent = `${TRACKS.length}곡`;
+  trackListEl.innerHTML = TRACKS.map((t, idx) => {
+    const lc = (typeof getTrackLikeCount === 'function' && t.id) ? getTrackLikeCount(t.id) : null;
+    return `
+    <div class="track-item ${idx === currentIdx ? 'active' : ''}" data-idx="${idx}">
+      <div class="ti-left">
+        <div class="ti-badge">${t.icon}</div>
+        <div class="ti-text">
+          <div class="ti-name">${t.title}</div>
+          <div class="ti-sub">${t.sub}</div>
+        </div>
+      </div>
+      <div class="ti-right">
+        ${lc !== null ? `<span class="ti-likes">❤️ ${lc}</span>` : ''}
+        <button type="button" class="ti-dl" data-dl="${idx}" title="${t.downloadName} 다운로드">⬇️</button>
+      </div>
+    </div>`;
+  }).join('');
+  if(typeof syncLikeButtonUI === 'function') syncLikeButtonUI();
+}
+
+function loadTrack(idx, autoPlay = false){
+  currentIdx = (idx + TRACKS.length) % TRACKS.length;
+  const tr = TRACKS[currentIdx];
+  media.pause();
+  media.src = tr.file;
+  media.playbackRate = SPEEDS[speedIdx];
+  media.load();
+
+  trackTitle.textContent = tr.title;
+  trackSub.textContent = tr.sub;
+  fallbackIcon.textContent = tr.icon + '🎵';
+  fallbackName.textContent = tr.downloadName;
+  coverFallback.classList.remove('show');
+  seekBar.value = 0;
+  paintSeekFill(0);
+  curTimeEl.textContent = '00:00';
+  durTimeEl.textContent = '00:00';
+  setStatus('대기 중', false);
+  renderPlaylist();
+
+  if(autoPlay) playMedia();
+}
+
+function playMedia(){
+  coverFallback.classList.remove('show');
+  const p = media.play();
+  if(p && typeof p.catch === 'function'){
+    p.catch(() => {
+      setStatus('파일 확인 필요', false);
+      coverFallback.classList.add('show');
+    });
+  }
+}
+
+function togglePlayPause(){
+  if(media.paused || media.ended){
+    if(media.ended) media.currentTime = 0;
+    playMedia();
+  } else {
+    media.pause();
+  }
+}
+
+function stopMedia(){
+  media.pause();
+  media.currentTime = 0;
+  seekBar.value = 0;
+  paintSeekFill(0);
+  curTimeEl.textContent = '00:00';
+  setStatus('중지됨', false);
+}
+
+function restartMedia(){
+  media.currentTime = 0;
+  seekBar.value = 0;
+  paintSeekFill(0);
+  curTimeEl.textContent = '00:00';
+  playMedia();
+}
+
+function skipBy(sec){
+  if(!isFinite(media.duration)) return;
+  media.currentTime = Math.max(0, Math.min(media.duration, media.currentTime + sec));
+}
+
+async function downloadTrack(idx){
+  const tr = TRACKS[idx];
+  if(!tr) return;
+  const fileName = tr.downloadName || 'birds_audio.mp4';
+  const triggerLink = (href) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  showToast(`⬇️ [${tr.title}] 다운로드를 시작합니다!`);
+  if(tr.file.startsWith('blob:')){ triggerLink(tr.file); return; }
+  try{
+    const res = await fetch(tr.file);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    triggerLink(url);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }catch(e){
+    triggerLink(tr.file);
+  }
+}
+
+function syncVolumeUI(){
+  const muted = media.muted || media.volume === 0;
+  btnMute.textContent = muted ? '🔇' : (media.volume < 0.45 ? '🔉' : '🔊');
+  volBar.value = muted ? 0 : media.volume;
+}
+
+btnPlayPause.addEventListener('click', togglePlayPause);
+btnStop.addEventListener('click', stopMedia);
+btnRestart.addEventListener('click', restartMedia);
+btnPrev.addEventListener('click', () => loadTrack(currentIdx - 1, true));
+btnNext.addEventListener('click', () => loadTrack(currentIdx + 1, true));
+btnDownload.addEventListener('click', () => downloadTrack(currentIdx));
+
+trackListEl.addEventListener('click', (e) => {
+  const dlBtn = e.target.closest('[data-dl]');
+  if(dlBtn){ e.stopPropagation(); downloadTrack(parseInt(dlBtn.dataset.dl, 10)); return; }
+  const item = e.target.closest('.track-item');
+  if(!item) return;
+  const idx = parseInt(item.dataset.idx, 10);
+  if(idx === currentIdx) togglePlayPause();
+  else loadTrack(idx, true);
+});
+
+btnLoop.addEventListener('click', () => {
+  media.loop = !media.loop;
+  btnLoop.classList.toggle('on', media.loop);
+  showToast(media.loop ? '🔁 현재 곡 반복 재생 ON' : '🔁 반복 재생 OFF');
+});
+
+btnSpeed.addEventListener('click', () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  const r = SPEEDS[speedIdx];
+  media.playbackRate = r;
+  btnSpeed.textContent = r.toFixed(2).replace(/0$/, '') + 'x';
+});
+
+btnMute.addEventListener('click', () => {
+  if(media.muted || media.volume === 0){
+    media.muted = false;
+    media.volume = prevVol > 0 ? prevVol : 0.85;
+  } else {
+    prevVol = media.volume;
+    media.muted = true;
+  }
+  syncVolumeUI();
+});
+
+volBar.addEventListener('input', () => {
+  const v = parseFloat(volBar.value);
+  media.volume = v;
+  media.muted = (v === 0);
+  if(v > 0) prevVol = v;
+  syncVolumeUI();
+});
+
+seekBar.addEventListener('input', () => {
+  isSeeking = true;
+  const pct = (parseFloat(seekBar.value) / 1000) * 100;
+  paintSeekFill(pct);
+  if(isFinite(media.duration)) curTimeEl.textContent = fmtTime((pct / 100) * media.duration);
+});
+seekBar.addEventListener('change', () => {
+  if(isFinite(media.duration)) media.currentTime = (parseFloat(seekBar.value) / 1000) * media.duration;
+  isSeeking = false;
+});
+
+btnFile.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  TRACKS.push({
+    title: file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+    sub: '내 PC에서 추가한 트랙',
+    file: url,
+    downloadName: file.name,
+    icon: '🎵'
+  });
+  loadTrack(TRACKS.length - 1, true);
+  showToast(`📂 [${file.name}] 트랙이 추가되었습니다!`);
+  fileInput.value = '';
+});
+
+media.addEventListener('loadedmetadata', () => {
+  durTimeEl.textContent = fmtTime(media.duration);
+  coverFallback.classList.remove('show');
+  if(media.currentTime === 0){ try{ media.currentTime = 0.01; }catch(e){} }
+});
+media.addEventListener('error', () => {
+  coverFallback.classList.add('show');
+  setStatus('파일 없음', false);
+});
+media.addEventListener('play', () => setStatus('재생 중', true));
+media.addEventListener('pause', () => {
+  if(media.currentTime > 0.05) setStatus('일시정지', false);
+});
+media.addEventListener('ended', () => {
+  if(!media.loop) loadTrack(currentIdx + 1, true);
+});
+media.addEventListener('timeupdate', () => {
+  if(isSeeking || !isFinite(media.duration) || media.duration <= 0) return;
+  const pct = (media.currentTime / media.duration) * 100;
+  seekBar.value = Math.round(pct * 10);
+  paintSeekFill(pct);
+  curTimeEl.textContent = fmtTime(media.currentTime);
+});
+
+window.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){ infoModal.classList.remove('open'); themeMenu.classList.remove('open'); return; }
+  if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
+  if(e.code === 'Space'){ e.preventDefault(); togglePlayPause(); }
+  else if(e.code === 'KeyS'){ stopMedia(); }
+  else if(e.code === 'KeyR'){ restartMedia(); }
+  else if(e.code === 'KeyD'){ downloadTrack(currentIdx); }
+  else if(e.code === 'ArrowLeft'){ skipBy(-5); }
+  else if(e.code === 'ArrowRight'){ skipBy(5); }
+  else if(e.code === 'KeyM'){ btnMute.click(); }
+});
+
+(function eqLoop(){
+  const playing = !media.paused && !media.ended;
+  const t = performance.now() * 0.008;
+  eqBars.forEach((bar, i) => {
+    const h = playing ? (5 + Math.abs(Math.sin(t + i * 1.15)) * 15) : 4;
+    bar.style.height = h.toFixed(1) + 'px';
+  });
+  requestAnimationFrame(eqLoop);
+})();
+
+/* 📱 모바일(세로/가로·좁은 화면) 플레이어 카드 자동 비율 맞춤 */
+function fitMobileRatio(){
+  const card = document.querySelector('.player-card');
+  if(!card) return;
+  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+  card.style.transform = '';
+  card.style.marginBottom = '';
+
+  if(vw <= 860 || vh <= 700){
+    const availW = vw - 20;
+    const availH = vh - 92;
+    const cw = card.offsetWidth || 410;
+    const ch = card.offsetHeight || 600;
+    const scale = Math.max(0.56, Math.min(1, availW / cw, availH / ch));
+    if(scale < 0.99){
+      card.style.transform = `scale(${scale.toFixed(3)})`;
+      card.style.marginBottom = `${-Math.round(ch * (1 - scale))}px`;
+    }
+  }
+}
+
+window.addEventListener('resize', fitMobileRatio);
+window.addEventListener('orientationchange', () => setTimeout(fitMobileRatio, 160));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', fitMobileRatio);
+
+/* ============================================================================
+   5. Firebase 실시간 노래 좋아요 & 플레이 타임 랭킹 엔진
+============================================================================ */
+const FIREBASE_DB_URL = 'https://birds-audio-default-rtdb.asia-southeast1.firebasedatabase.app/';
+const FB_BASE = FIREBASE_DB_URL.trim().replace(/\/+$/, '');
+const hasFirebaseUrl = /^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(FB_BASE);
+
+function getDeviceId(){
+  let id = localStorage.getItem('birds_audio_dev_id');
+  if(!id){
+    id = 'ba_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('birds_audio_dev_id', id);
+  }
+  return id;
+}
+const MY_DEV_ID = getDeviceId();
+
+let myTrackPlayMap = {};
+try{ myTrackPlayMap = JSON.parse(localStorage.getItem('birds_audio_track_play') || '{}') || {}; }catch(e){}
+let myLikedMap = {};
+try{ myLikedMap = JSON.parse(localStorage.getItem('birds_audio_liked') || '{}') || {}; }catch(e){}
+
+let cloudData = { track_likes: {}, track_play: {} };
+let activeRankTab = 'likes';
+let dirtyTrackIds = new Set();
+let lastSyncSec = 0;
+
+const rankModal = document.getElementById('rankModal');
+const rankListEl = document.getElementById('rankList');
+const rankSyncStatus = document.getElementById('rankSyncStatus');
+const totalPlayBanner = document.getElementById('totalPlayBanner');
+const totalPlayAllTxt = document.getElementById('totalPlayAllTxt');
+const btnLike = document.getElementById('btnLike');
+const likeHeart = document.getElementById('likeHeart');
+const likeCountEl = document.getElementById('likeCount');
+
+function escHtml(s){
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function fmtPlayDur(sec){
+  const s = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if(h > 0) return `${h}시간 ${m}분 ${r}초`;
+  if(m > 0) return `${m}분 ${r}초`;
+  return `${r}초`;
+}
+
+function getTrackLikeCount(trackId){
+  const map = (cloudData.track_likes && cloudData.track_likes[trackId]) || {};
+  let cnt = 0;
+  for(const k in map){ if(k !== MY_DEV_ID && map[k]) cnt++; }
+  if(myLikedMap[trackId]) cnt++;
+  return cnt;
+}
+
+/* 🌍 모든 유저의 해당 곡 플레이 타임을 합산 (내 기기 실시간 시간 + 서버의 타 유저 시간 합계) */
+function getTrackTotalPlaySec(trackId){
+  const map = (cloudData.track_play && cloudData.track_play[trackId]) || {};
+  let sum = 0;
+  for(const k in map){
+    if(k === MY_DEV_ID) continue;
+    sum += (parseInt(map[k], 10) || 0);
+  }
+  const myMerged = Math.max(myTrackPlayMap[trackId] || 0, parseInt(map[MY_DEV_ID], 10) || 0);
+  return sum + myMerged;
+}
+
+function getTrackListenerCount(trackId){
+  const map = (cloudData.track_play && cloudData.track_play[trackId]) || {};
+  const set = new Set();
+  for(const k in map){
+    if((parseInt(map[k], 10) || 0) > 0) set.add(k);
+  }
+  if((myTrackPlayMap[trackId] || 0) > 0) set.add(MY_DEV_ID);
+  return set.size;
+}
+
+function syncLikeButtonUI(){
+  const tr = TRACKS[currentIdx];
+  if(!tr || !tr.id){
+    btnLike.classList.remove('liked');
+    likeHeart.textContent = '🤍';
+    likeCountEl.textContent = '-';
+    return;
+  }
+  const liked = !!myLikedMap[tr.id];
+  btnLike.classList.toggle('liked', liked);
+  likeHeart.textContent = liked ? '❤️' : '🤍';
+  likeCountEl.textContent = getTrackLikeCount(tr.id);
+}
+
+async function fetchCloudRanking(silent = false){
+  if(!hasFirebaseUrl) return;
+  if(!silent && rankSyncStatus) rankSyncStatus.textContent = '🟡 Firebase 실시간 랭킹 불러오는 중...';
+  try{
+    const res = await fetch(`${FB_BASE}/birds_audio.json`, { cache: 'no-store' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    cloudData = (data && typeof data === 'object')
+      ? { track_likes: data.track_likes || {}, track_play: data.track_play || {} }
+      : { track_likes: {}, track_play: {} };
+
+    TRACKS.forEach(t => {
+      if(!t.id) return;
+      const srvLiked = !!(cloudData.track_likes[t.id] && cloudData.track_likes[t.id][MY_DEV_ID]);
+      myLikedMap[t.id] = srvLiked;
+      const srvMyPlay = parseInt((cloudData.track_play[t.id] && cloudData.track_play[t.id][MY_DEV_ID]) || 0, 10) || 0;
+      if(srvMyPlay > (myTrackPlayMap[t.id] || 0)) myTrackPlayMap[t.id] = srvMyPlay;
+    });
+    localStorage.setItem('birds_audio_liked', JSON.stringify(myLikedMap));
+    localStorage.setItem('birds_audio_track_play', JSON.stringify(myTrackPlayMap));
+
+    if(rankSyncStatus) rankSyncStatus.textContent = '🟢 Firebase 실시간 연동 완료';
+    renderPlaylist();
+    if(rankModal.classList.contains('open')) renderRankingList();
+  }catch(e){
+    if(rankSyncStatus) rankSyncStatus.textContent = '🔴 서버 연결 실패 (규칙 게시 여부를 확인하세요)';
+  }
+}
+
+async function toggleCurrentLike(){
+  const tr = TRACKS[currentIdx];
+  if(!tr || !tr.id){
+    showToast('내 PC에서 불러온 임시 파일은 좋아요를 누를 수 없습니다.');
+    return;
+  }
+  const nextLiked = !myLikedMap[tr.id];
+  myLikedMap[tr.id] = nextLiked;
+  localStorage.setItem('birds_audio_liked', JSON.stringify(myLikedMap));
+
+  if(!cloudData.track_likes[tr.id]) cloudData.track_likes[tr.id] = {};
+  if(nextLiked) cloudData.track_likes[tr.id][MY_DEV_ID] = true;
+  else delete cloudData.track_likes[tr.id][MY_DEV_ID];
+
+  renderPlaylist();
+  if(rankModal.classList.contains('open')) renderRankingList();
+  showToast(nextLiked ? `❤️ [${tr.title}] 좋아요!` : `🤍 [${tr.title}] 좋아요 취소`);
+
+  try{
+    const url = `${FB_BASE}/birds_audio/track_likes/${tr.id}/${encodeURIComponent(MY_DEV_ID)}.json`;
+    await fetch(url, nextLiked
+      ? { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true' }
+      : { method: 'DELETE' }
+    );
+  }catch(e){}
+}
+
+async function pushMyPlaytimeToCloud(useKeepalive = false){
+  if(!hasFirebaseUrl || dirtyTrackIds.size === 0) return;
+  const ids = Array.from(dirtyTrackIds);
+  dirtyTrackIds.clear();
+
+  const tasks = ids.map(tid => {
+    const val = myTrackPlayMap[tid] || 0;
+    if(val <= 0) return Promise.resolve();
+    const opts = { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: String(val) };
+    if(useKeepalive) opts.keepalive = true;
+    return fetch(`${FB_BASE}/birds_audio/track_play/${tid}/${encodeURIComponent(MY_DEV_ID)}.json`, opts).catch(()=>{});
+  });
+  await Promise.all(tasks);
+}
+
+function renderRankingList(){
+  const rows = TRACKS.filter(t => t.id).map((t, idx) => ({
+    idx,
+    track: t,
+    likes: getTrackLikeCount(t.id),
+    playSec: getTrackTotalPlaySec(t.id),
+    listeners: getTrackListenerCount(t.id)
+  }));
+
+  if(activeRankTab === 'likes'){
+    totalPlayBanner.style.display = 'none';
+    rows.sort((a, b) => (b.likes - a.likes) || (b.playSec - a.playSec));
+
+    rankListEl.innerHTML = rows.map((r, i) => {
+      const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `${i + 1}위`));
+      return `
+      <div class="rank-row ${r.idx === currentIdx ? 'me' : ''}">
+        <div class="rank-pos">${medal}</div>
+        <div class="rank-main">
+          <div class="rank-name">${r.track.icon} ${escHtml(r.track.title)}</div>
+          <div class="rank-sub">전체 유저 누적 재생: ${fmtPlayDur(r.playSec)}</div>
+        </div>
+        <div class="rank-val">❤️ ${r.likes}</div>
+        <button type="button" class="rank-play-btn" data-rplay="${r.idx}">▶ 듣기</button>
+      </div>`;
+    }).join('');
+  } else {
+    const grandTotal = rows.reduce((acc, r) => acc + r.playSec, 0);
+    totalPlayBanner.style.display = 'block';
+    totalPlayAllTxt.textContent = fmtPlayDur(grandTotal);
+
+    rows.sort((a, b) => (b.playSec - a.playSec) || (b.likes - a.likes));
+
+    rankListEl.innerHTML = rows.map((r, i) => {
+      const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `${i + 1}위`));
+      return `
+      <div class="rank-row ${r.idx === currentIdx ? 'me' : ''}">
+        <div class="rank-pos">${medal}</div>
+        <div class="rank-main">
+          <div class="rank-name">${r.track.icon} ${escHtml(r.track.title)}</div>
+          <div class="rank-sub">❤️ ${r.likes} · 참여 리스너 ${r.listeners}명</div>
+        </div>
+        <div class="rank-val">⏱️ ${fmtPlayDur(r.playSec)}</div>
+        <button type="button" class="rank-play-btn" data-rplay="${r.idx}">▶ 듣기</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* 1초마다 곡별 재생 시간 누적 & 10초마다 Firebase 자동 합산 전송 */
+setInterval(() => {
+  if(!media.paused && !media.ended){
+    const tr = TRACKS[currentIdx];
+    if(tr && tr.id){
+      myTrackPlayMap[tr.id] = (myTrackPlayMap[tr.id] || 0) + 1;
+      localStorage.setItem('birds_audio_track_play', JSON.stringify(myTrackPlayMap));
+      dirtyTrackIds.add(tr.id);
+      if(rankModal.classList.contains('open')) renderRankingList();
+    }
+    lastSyncSec++;
+    if(lastSyncSec >= 10){
+      lastSyncSec = 0;
+      pushMyPlaytimeToCloud(false);
+    }
+  }
+}, 1000);
+
+media.addEventListener('pause', () => { pushMyPlaytimeToCloud(false); });
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'hidden') pushMyPlaytimeToCloud(true);
+});
+window.addEventListener('pagehide', () => { pushMyPlaytimeToCloud(true); });
+
+btnLike.addEventListener('click', toggleCurrentLike);
+
+document.getElementById('btnRankOpen').addEventListener('click', async () => {
+  themeMenu.classList.remove('open');
+  rankModal.classList.add('open');
+  renderRankingList();
+  await pushMyPlaytimeToCloud(false);
+  await fetchCloudRanking(false);
+});
+document.getElementById('btnRankClose').addEventListener('click', () => rankModal.classList.remove('open'));
+rankModal.addEventListener('click', (e) => { if(e.target === rankModal) rankModal.classList.remove('open'); });
+document.getElementById('btnRankRefresh').addEventListener('click', async () => {
+  await pushMyPlaytimeToCloud(false);
+  await fetchCloudRanking(false);
+});
+
+document.querySelectorAll('.rank-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeRankTab = btn.dataset.rtab;
+    document.querySelectorAll('.rank-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderRankingList();
+  });
+});
+
+rankListEl.addEventListener('click', (e) => {
+  const pb = e.target.closest('[data-rplay]');
+  if(!pb) return;
+  const idx = parseInt(pb.dataset.rplay, 10);
+  rankModal.classList.remove('open');
+  loadTrack(idx, true);
+});
+
+window.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape') rankModal.classList.remove('open');
+});
+
+applyTheme(currentTheme, false);
+syncVolumeUI();
+loadTrack(0, false);
+requestAnimationFrame(fitMobileRatio);
+fetchCloudRanking(true);
+</script>
+</body>
+</html>
