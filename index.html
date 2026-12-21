@@ -672,6 +672,105 @@ body[data-theme="night-xmas"] .ti-likes{color:#ff9e9e;background:rgba(229,57,53,
 }
 .rank-play-btn:hover{background:#ffecb3}
 
+/* 🎵 MP3 전용 회전 LP 커버 & 📜 가사 버튼 / 모달 */
+.audio-art{
+  position:absolute;inset:0;z-index:2;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(circle at 35% 28%,#fff6d6 0%,#e7c268 55%,#7a1c1c 100%);
+  color:#fffdf2;text-align:center;padding:16px;
+}
+.audio-art.show{display:flex}
+.audio-disc{
+  width:116px;height:116px;border-radius:50%;
+  background:
+    radial-gradient(circle,#fff4b8 0 12%,#c62828 13% 31%,#1b1612 32% 35%,
+    #26201a 36% 48%,#181410 49% 52%,#2a231c 53% 68%,#15120f 69% 100%);
+  border:3px solid #f7d979;
+  box-shadow:0 10px 26px rgba(0,0,0,.38);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.75rem;
+  animation:discSpin 8s linear infinite;
+  animation-play-state:paused;
+}
+.cover-frame.playing .audio-disc{animation-play-state:running}
+@keyframes discSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.audio-art-title{
+  font-size:.95rem;font-weight:900;color:#fff9e6;
+  text-shadow:0 2px 8px rgba(0,0,0,.55);
+}
+.audio-art-sub{
+  font-size:.72rem;font-weight:800;color:#ffe699;letter-spacing:.08em;
+  text-shadow:0 1px 4px rgba(0,0,0,.45);
+}
+
+.lyrics-pill{
+  position:absolute;left:10px;bottom:10px;z-index:3;
+  background:linear-gradient(135deg,#c62828,#e53935);
+  color:#fff8dc;border:1.5px solid #f7d979;border-radius:999px;
+  padding:4px 11px;font-family:inherit;font-size:.74rem;font-weight:900;
+  display:none;align-items:center;gap:4px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(198,40,40,.38);transition:transform .14s,filter .14s;
+}
+.lyrics-pill.show{display:inline-flex}
+.lyrics-pill:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.lyrics-head-btn{
+  display:none;
+  border:1.5px solid #f7d979;
+  background:linear-gradient(135deg,#c62828,#e53935);
+  color:#fff8dc;
+  border-radius:999px;padding:5px 10px;
+  font-family:inherit;font-size:.76rem;font-weight:900;
+  align-items:center;gap:4px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 3px 9px rgba(198,40,40,.3);transition:.15s;
+}
+.lyrics-head-btn.show{display:inline-flex}
+.lyrics-head-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+
+.ti-lyrics{
+  border:1px solid rgba(198,40,40,.45);
+  background:linear-gradient(135deg,#fff3f3,#ffe4e4);color:#b71c1c;
+  border-radius:8px;padding:3px 7px;font-family:inherit;
+  font-size:.71rem;font-weight:900;cursor:pointer;white-space:nowrap;
+}
+.ti-lyrics:hover{background:#ffd2d2;border-color:#c62828}
+body[data-theme="night-xmas"] .ti-lyrics{
+  background:rgba(229,57,53,.24);color:#ffd2d2;border-color:rgba(247,217,121,.5);
+}
+
+#lyricsModal{
+  position:fixed;inset:0;z-index:84;
+  background:rgba(8,12,22,.76);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+#lyricsModal.open{display:flex;animation:popMenu .2s ease-out}
+.lyrics-card{
+  width:100%;max-width:460px;max-height:84dvh;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#fffef9,#faf2de);
+  border:2.5px solid #d4af37;border-radius:24px;padding:20px 20px 16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.48);color:#2c2214;position:relative;
+}
+.lyrics-head{text-align:center;margin-bottom:10px;padding-right:20px}
+.lyrics-head h2{
+  font-family:Georgia,'Times New Roman',serif;font-style:italic;
+  font-size:1.32rem;color:#8c5e08;margin-top:4px;
+}
+.lyrics-body{
+  flex:1;overflow-y:auto;padding:14px 16px;
+  background:rgba(255,255,255,.88);border:1.5px solid rgba(212,175,55,.45);
+  border-radius:16px;font-size:.89rem;line-height:1.78;color:#33281b;
+  text-align:center;user-select:text;-webkit-user-select:text;
+}
+.lyrics-body::-webkit-scrollbar{width:6px}
+.lyrics-body::-webkit-scrollbar-thumb{background:rgba(212,175,55,.55);border-radius:99px}
+.lyr-sec{
+  display:inline-block;margin:14px 0 6px;padding:2px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#fff0b3,#f5d061);
+  border:1px solid #c5951d;color:#6e4904;font-size:.75rem;font-weight:900;
+}
+.lyr-sec:first-child{margin-top:2px}
+.lyr-line{min-height:.7em}
+
 #toast{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);
   z-index:90;background:rgba(44,33,18,.92);color:#fff6d6;
@@ -976,11 +1075,17 @@ html,body{min-height:100dvh}
 
     <div class="cover-frame" id="coverFrame">
       <video id="mediaPlayer" preload="metadata" playsinline></video>
+      <div class="audio-art" id="audioArt">
+        <div class="audio-disc" id="audioArtIcon">🎸</div>
+        <div class="audio-art-title" id="audioArtTitle">A Wunderbar Kind of Night</div>
+        <div class="audio-art-sub">BIRDS AUDIO · MP3 SOUND</div>
+      </div>
       <div class="cover-fallback" id="coverFallback">
         <div class="big-ic" id="fallbackIcon">🎄🎵</div>
         <strong id="fallbackName">The_Winter_Carnival.mp4</strong>
-        <p>같은 폴더에 해당 <b>.mp4</b> 파일을 두거나<br>아래 <b>📂 파일</b> 버튼으로 직접 열어 주세요.</p>
+        <p>같은 폴더에 해당 <b>음악 파일</b>을 두거나<br>아래 <b>📂 파일</b> 버튼으로 직접 열어 주세요.</p>
       </div>
+      <button type="button" class="lyrics-pill" id="btnLyricsCover" title="이 노래 가사 보기">📜 가사 보기</button>
       <div class="status-pill" id="statusPill">
         <span class="status-dot"></span>
         <span id="statusTxt">대기 중</span>
@@ -996,6 +1101,7 @@ html,body{min-height:100dvh}
         <button type="button" class="like-btn" id="btnLike" title="이 노래 좋아요">
           <span id="likeHeart">🤍</span><span id="likeCount">0</span>
         </button>
+        <button type="button" class="lyrics-head-btn" id="btnLyricsHead" title="이 노래 가사 보기">📜 가사</button>
         <div class="eq-bars" id="eqBars" aria-hidden="true">
           <span class="eq-bar"></span><span class="eq-bar"></span>
           <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
@@ -1050,7 +1156,7 @@ html,body{min-height:100dvh}
     <div class="playlist-box">
       <div class="playlist-head">
         <span>🎼 수록곡 리스트</span>
-        <span id="trackCountTxt">3곡</span>
+        <span id="trackCountTxt">4곡</span>
       </div>
       <div class="track-list" id="trackList"></div>
     </div>
@@ -1098,6 +1204,18 @@ html,body{min-height:100dvh}
     </div>
 
     <div class="rank-list" id="rankList"></div>
+  </div>
+</div>
+
+<!-- 📜 가사 보기 모달 -->
+<div id="lyricsModal" role="dialog" aria-modal="true" aria-labelledby="lyricsModalTitle">
+  <div class="lyrics-card">
+    <button type="button" class="info-close" id="btnLyricsClose" aria-label="닫기">✖</button>
+    <div class="lyrics-head">
+      <div class="info-badge">📜 LYRICS · 가사</div>
+      <h2 id="lyricsModalTitle">노래 가사</h2>
+    </div>
+    <div class="lyrics-body" id="lyricsBody"></div>
   </div>
 </div>
 
@@ -1323,6 +1441,87 @@ const TRACKS = [
     file: 'Gilded_Steps_at_Dawn.mp4',
     downloadName: 'Gilded_Steps_at_Dawn.mp4',
     icon: '🌅'
+  },
+  {
+    id: 'wunderbar_kind_of_night',
+    title: 'racking around christmas day',
+    sub: 'Birds audio · Holiday Rock & Roll',
+    file: 'A_Wunderbar_Kind_of_Night.mp4',
+    downloadName: 'A_Wunderbar_Kind_of_Night.mp4',
+    icon: '🎸',
+    lyrics: `(Yeah!)
+Well, are you ready to rock tonight?
+
+[Verse 1]
+Snow is falling deep outside the door
+Presents waiting piled up on the floor
+Grab your shoes and let the music play
+We are gonna dance the night away
+Got a pretty ribbon in your hair
+Christmas magic floating in the air
+Twirling round under the mistletoe
+Let the rhythm take us where we go
+Hear the trumpets blowing sweet and loud
+Swellest dancers in the holiday crowd
+Jingle bells are swinging with the beat
+Feel the fire burning in your feet
+Oh, it is a wunderbar kind of night
+Everything is gonna be alright
+
+[Chorus]
+Rockin' around on Christmas Day
+All the trouble's gonna melt away
+Shout it out and let the music ring
+Hear the crazy little jive we sing
+Rockin' around on Christmas Day
+Everybody's having fun they say
+With the electric guitar and a horn so bright
+We are gonna have a swell old night
+
+[Verse 2]
+Put your hand right here in mine, my dear
+This is my favorite time of all the year
+See the lights they're shining oh so bright
+Gonna be a wonderful, magical night
+Leave your winter worries far behind
+A sweeter little party you will never find
+Got a bowl of punch and some cookies too
+I just wanna dance all night with you
+Hear the guitar twang, hear the trumpet blow
+Let's rock and roll under the mistletoe
+It's a crazy jive and it's oh so swell
+Can't you hear that ringing Christmas bell
+Hold me tight and do not let me go
+This is the best holiday we will ever know
+
+[Chorus]
+Rockin' around on Christmas Day
+All the trouble's gonna melt away
+Shout it out and let the music ring
+Hear the crazy little jive we sing
+Rockin' around on Christmas Day
+Everybody's having fun they say
+With the electric guitar and a horn so bright
+We are gonna have a swell old night
+
+[Instrumental — 일렉기타 & 트럼펫 솔로]
+
+[Chorus]
+Rockin' around on Christmas Day
+All the trouble's gonna melt away
+Shout it out and let the music ring
+Hear the crazy little jive we sing
+Rockin' around on Christmas Day
+Everybody's having fun they say
+With the electric guitar and a horn so bright
+We are gonna have a swell old night
+
+[Outro]
+Yeah, rock it down!
+Merry Christmas, everyone!
+Keep that music playing loud!
+Have a swell old time!
+(Oh, yeah!)`
   }
 ];
 
@@ -1408,6 +1607,7 @@ function renderPlaylist(){
         </div>
       </div>
       <div class="ti-right">
+        ${t.lyrics ? `<button type="button" class="ti-lyrics" data-lyrics="${idx}" title="가사 보기">📜 가사</button>` : ''}
         ${lc !== null ? `<span class="ti-likes">❤️ ${lc}</span>` : ''}
         <button type="button" class="ti-dl" data-dl="${idx}" title="${t.downloadName} 다운로드">⬇️</button>
       </div>
@@ -1429,6 +1629,19 @@ function loadTrack(idx, autoPlay = false){
   fallbackIcon.textContent = tr.icon + '🎵';
   fallbackName.textContent = tr.downloadName;
   coverFallback.classList.remove('show');
+
+  const isAudioOnly = /\.(mp3|wav|ogg|m4a|flac)$/i.test(tr.downloadName || tr.file);
+  const artEl = document.getElementById('audioArt');
+  if(artEl){
+    artEl.classList.toggle('show', isAudioOnly);
+    document.getElementById('audioArtIcon').textContent = tr.icon || '🎵';
+    document.getElementById('audioArtTitle').textContent = tr.title;
+  }
+  const lyrBtn = document.getElementById('btnLyricsCover');
+  if(lyrBtn) lyrBtn.classList.toggle('show', !!tr.lyrics);
+  const lyrHeadBtn = document.getElementById('btnLyricsHead');
+  if(lyrHeadBtn) lyrHeadBtn.classList.toggle('show', !!tr.lyrics);
+
   seekBar.value = 0;
   paintSeekFill(0);
   curTimeEl.textContent = '00:00';
@@ -1522,6 +1735,8 @@ btnNext.addEventListener('click', () => loadTrack(currentIdx + 1, true));
 btnDownload.addEventListener('click', () => downloadTrack(currentIdx));
 
 trackListEl.addEventListener('click', (e) => {
+  const lyrBtn = e.target.closest('[data-lyrics]');
+  if(lyrBtn){ e.stopPropagation(); openLyricsModal(parseInt(lyrBtn.dataset.lyrics, 10)); return; }
   const dlBtn = e.target.closest('[data-dl]');
   if(dlBtn){ e.stopPropagation(); downloadTrack(parseInt(dlBtn.dataset.dl, 10)); return; }
   const item = e.target.closest('.track-item');
@@ -1594,7 +1809,9 @@ fileInput.addEventListener('change', (e) => {
 media.addEventListener('loadedmetadata', () => {
   durTimeEl.textContent = fmtTime(media.duration);
   coverFallback.classList.remove('show');
-  if(media.currentTime === 0){ try{ media.currentTime = 0.01; }catch(e){} }
+  const artEl = document.getElementById('audioArt');
+  if(artEl) artEl.classList.toggle('show', media.videoWidth === 0);
+  if(media.videoWidth > 0 && media.currentTime === 0){ try{ media.currentTime = 0.01; }catch(e){} }
 });
 media.addEventListener('error', () => {
   coverFallback.classList.add('show');
@@ -1934,8 +2151,40 @@ rankListEl.addEventListener('click', (e) => {
   loadTrack(idx, true);
 });
 
+const lyricsModal = document.getElementById('lyricsModal');
+const lyricsModalTitle = document.getElementById('lyricsModalTitle');
+const lyricsBody = document.getElementById('lyricsBody');
+
+function openLyricsModal(idx){
+  const tr = TRACKS[idx];
+  if(!tr || !tr.lyrics){
+    showToast('이 곡은 등록된 가사가 없습니다.');
+    return;
+  }
+  lyricsModalTitle.textContent = `${tr.icon} ${tr.title}`;
+  lyricsBody.innerHTML = tr.lyrics.split('\n').map(line => {
+    const trimmed = line.trim();
+    if(!trimmed) return '<div class="lyr-line"></div>';
+    if(trimmed.startsWith('[') && trimmed.endsWith(']')){
+      return `<div><span class="lyr-sec">${escHtml(trimmed)}</span></div>`;
+    }
+    return `<div class="lyr-line">${escHtml(line)}</div>`;
+  }).join('');
+  lyricsBody.scrollTop = 0;
+  themeMenu.classList.remove('open');
+  lyricsModal.classList.add('open');
+}
+
+document.getElementById('btnLyricsCover').addEventListener('click', () => openLyricsModal(currentIdx));
+document.getElementById('btnLyricsHead').addEventListener('click', () => openLyricsModal(currentIdx));
+document.getElementById('btnLyricsClose').addEventListener('click', () => lyricsModal.classList.remove('open'));
+lyricsModal.addEventListener('click', (e) => { if(e.target === lyricsModal) lyricsModal.classList.remove('open'); });
+
 window.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape') rankModal.classList.remove('open');
+  if(e.key === 'Escape'){
+    rankModal.classList.remove('open');
+    lyricsModal.classList.remove('open');
+  }
 });
 
 applyTheme(currentTheme, false);
